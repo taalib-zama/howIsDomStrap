@@ -1,0 +1,14 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cream: #FAF7F2;
+  --color-terracotta: #C86D51;
+  --color-charcoal: #2B2826;
+  --color-sage: #7A8B76;
+}
+
+html {
+  background-color: var(--color-cream);
+  color: var(--color-charcoal);
+  scroll-behavior: smooth;
+}
