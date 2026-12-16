@@ -4,14 +4,18 @@ const productsCollection = defineCollection({
   type: 'content',
   schema: ({ image }) =>
     z.object({
-      title: z.string(),
+      name: z.string(),
       price: z.number(),
-      category: z.string(),
+      category: z.enum(['Phone Strap', 'Custom Name Strap', 'Bracelet']),
+      series: z.string().optional(),
       featured: z.boolean().default(false),
       inStock: z.boolean().default(true),
       customizable: z.boolean().default(true),
-      coverImage: image().optional(),
+      coverImage: image(),
       shortDescription: z.string(),
+      design: z.string().optional(),
+      palette: z.array(z.string()).optional(),
+      order: z.number().default(99),
     }),
 });
 

@@ -8,7 +8,7 @@ interface Props {
 
 const {
   title,
-  description = 'Handcrafted gifts made with care. Browse our curated collection and custom gift boxes.',
+  description = 'howisdom.strap — Ready Limited Phone Strap Handmade & Custom Beaded Bracelets in Banda Aceh (COD & Gosend). Est. 2024.',
 } = Astro.props;
 ---
 
@@ -19,11 +19,23 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
     <title>{title}</title>
   </head>
-  <body class="min-h-screen flex flex-col antialiased">
-    <main class="flex-grow">
-      <slot />
-    </main>
+  <body class="relative min-h-screen flex flex-col antialiased overflow-x-hidden selection:bg-holo-pink/40 selection:text-ink">
+    <!-- Soft Instagram-inspired holographic ambient backdrop -->
+    <div aria-hidden="true" class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+      <div class="absolute -top-36 -left-28 w-[28rem] h-[28rem] rounded-full bg-holo-pink/25 blur-3xl"></div>
+      <div class="absolute top-24 -right-24 w-[26rem] h-[26rem] rounded-full bg-holo-lilac/25 blur-3xl"></div>
+      <div class="absolute top-[42%] left-1/3 w-[24rem] h-[24rem] rounded-full bg-holo-butter/20 blur-3xl"></div>
+      <div class="absolute -bottom-32 right-1/4 w-[26rem] h-[26rem] rounded-full bg-holo-sky/25 blur-3xl"></div>
+    </div>
+
+    <slot />
   </body>
 </html>

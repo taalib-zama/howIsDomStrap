@@ -1,4 +1,50 @@
-<svg xmlns="http://w3.org" viewBox="0 0 100 100">
-  <circle cx="50" cy="50" r="45" fill="#C86D51"/>
-  <text x="50%" y="58%" font-size="45" text-anchor="middle" fill="#FAF7F2" font-family="serif">H</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="holo" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fda4af" />
+      <stop offset="28%" stop-color="#fde68a" />
+      <stop offset="56%" stop-color="#a7f3d0" />
+      <stop offset="80%" stop-color="#bfdbfe" />
+      <stop offset="100%" stop-color="#ddd6fe" />
+    </linearGradient>
+    <radialGradient id="shine" cx="35%" cy="28%" r="55%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <circle cx="60" cy="60" r="58" fill="#fdf4ff" />
+  <path
+    d="M60 100 C60 100 16 74 16 42 C16 25 30 16 44 16 C52 16 57 20 60 26 C63 20 68 16 76 16 C90 16 104 25 104 42 C104 74 60 100 60 100 Z"
+    fill="url(#holo)"
+    stroke="#ffffff"
+    stroke-width="3"
+  />
+  <path
+    d="M60 100 C60 100 16 74 16 42 C16 25 30 16 44 16 C52 16 57 20 60 26 C63 20 68 16 76 16 C90 16 104 25 104 42 C104 74 60 100 60 100 Z"
+    fill="url(#shine)"
+  />
+  <text
+    x="60"
+    y="56"
+    text-anchor="middle"
+    font-family="Arial Rounded MT Bold, ui-rounded, sans-serif"
+    font-size="13"
+    font-weight="800"
+    fill="#ffffff"
+    stroke="#e879f9"
+    stroke-opacity="0.45"
+    stroke-width="1"
+  >HOWISDOM</text>
+  <text
+    x="60"
+    y="72"
+    text-anchor="middle"
+    font-family="Arial Rounded MT Bold, ui-rounded, sans-serif"
+    font-size="12"
+    font-weight="800"
+    fill="#ffffff"
+    stroke="#e879f9"
+    stroke-opacity="0.45"
+    stroke-width="1"
+  >STRAP</text>
 </svg>

@@ -1,67 +1,721 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Navbar from '../components/Navbar.astro';
+import BoutiqueHero from '../components/BoutiqueHero.astro';
+import ProductCard from '../components/ProductCard.astro';
+import CustomStudio from '../components/CustomStudio.astro';
+import ProductModal from '../components/ProductModal.astro';
+import FavoritesDrawer from '../components/FavoritesDrawer.astro';
+import ShopFooter from '../components/ShopFooter.astro';
 import { getCollection } from 'astro:content';
 
-const products = await getCollection('products');
+const products = (await getCollection('products')).sort(
+  (a, b) => (a.data.order ?? 99) - (b.data.order ?? 99)
+);
+
+const findBySlug = (slug: string) =>
+  products.find((p) => p.slug === slug) ?? products[0];
+
+const featuredMain = findBySlug('pastel-lavender-bow-strap');
+const featuredSideTop = findBySlug('gold-bow-pink-bear-custom-mina');
+const featuredSideBottom = findBySlug('pastel-charm-bracelet-custom');
+
+const phoneStrapCount = products.filter((p) => p.data.category === 'Phone Strap').length;
+const customNameCount = products.filter((p) => p.data.category === 'Custom Name Strap').length;
+const braceletCount = products.filter((p) => p.data.category === 'Bracelet').length;
+const featuredCount = products.filter((p) => p.data.featured).length;
+
+const uniqueSeries = Array.from(
+  new Set(products.map((p) => p.data.series).filter((s): s is string => Boolean(s)))
+);
 ---
 
-<BaseLayout title="Handmade Gift Shop | Portfolio">
-  <section class="max-w-5xl mx-auto px-6 py-20 text-center">
-    <p class="hero-stagger text-sm uppercase tracking-widest text-terracotta font-medium mb-3">
-      Handcrafted With Care
-    </p>
-    <h1 class="hero-stagger text-4xl md:text-6xl font-serif font-semibold mb-6">
-      Thoughtful Handmade Gifts for Every Occasion
-    </h1>
-    <p class="hero-stagger text-lg text-charcoal/80 max-w-2xl mx-auto mb-10">
-      Explore our small-batch creations, custom keepsakes, and personalized gift hampers.
-    </p>
-  </section>
+<BaseLayout title="howisdom.strap • Handmade Pastel Phone Straps & Custom Bracelets">
+  <Navbar />
 
-  <section class="max-w-6xl mx-auto px-6 pb-24">
-    <h2 class="text-2xl font-serif font-semibold mb-8">Featured Creations</h2>
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-      {products.map((item) => (
-        <article class="product-card bg-white rounded-2xl p-6 shadow-sm border border-charcoal/10">
-          <span class="text-xs uppercase tracking-wider text-sage font-semibold">
-            {item.data.category}
+  <main class="flex-grow">
+    <BoutiqueHero
+      totalProducts={products.length}
+      featuredMain={featuredMain}
+      featuredSideTop={featuredSideTop}
+      featuredSideBottom={featuredSideBottom}
+      braceletFeature={featuredSideBottom}
+    />
+
+    <!-- Boutique Catalog Section -->
+    <section id="catalog" class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full holo-pill text-xs font-semibold text-ink border border-white">
+            <span>🛍️</span>
+            <span>Curated Lookbook</span>
           </span>
-          <h3 class="text-xl font-medium mt-2">{item.data.title}</h3>
-          <p class="text-sm text-charcoal/70 mt-2">{item.data.shortDescription}</p>
-          <div class="mt-4 flex items-center justify-between">
-            <span class="font-semibold text-lg">₹{item.data.price}</span>
-            <a
-              href={`https://wa.me{encodeURIComponent(`Hi! I'm interested in: ${item.data.title}`)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-4 py-2 rounded-lg bg-terracotta text-white text-sm font-medium hover:opacity-90 transition"
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mt-2.5">
+            Explore the Handmade Collection
+          </h2>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative w-full md:w-72">
+          <input
+            id="catalog-search"
+            type="search"
+            placeholder="Search bear, bow, butterfly..."
+            aria-label="Search handmade straps"
+            class="w-full pl-9 pr-4 py-2.5 rounded-2xl bg-white/90 border border-hairline text-xs sm:text-sm text-ink placeholder:text-muted/75 focus:outline-none focus:border-berry shadow-2xs transition"
+          />
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted text-xs pointer-events-none">
+            🔍
+          </span>
+        </div>
+      </div>
+
+      <!-- Category & Series Controls -->
+      <div class="space-y-3 mb-7">
+        <!-- Category Pills -->
+        <div
+          class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"
+          role="tablist"
+          aria-label="Filter catalog by category"
+        >
+          <button
+            type="button"
+            data-filter="all"
+            class="filter-tab active shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition cursor-pointer ig-vibrant-gradient text-white shadow-xs"
+          >
+            All Designs ({products.length})
+          </button>
+          <button
+            type="button"
+            data-filter="Phone Strap"
+            class="filter-tab shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-white/90 text-muted hover:text-ink border border-hairline"
+          >
+            📱 Phone Straps ({phoneStrapCount})
+          </button>
+          <button
+            type="button"
+            data-filter="Custom Name Strap"
+            class="filter-tab shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-white/90 text-muted hover:text-ink border border-hairline"
+          >
+            💌 Custom Name ({customNameCount})
+          </button>
+          <button
+            type="button"
+            data-filter="Bracelet"
+            class="filter-tab shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-white/90 text-muted hover:text-ink border border-hairline"
+          >
+            📿 Bracelets ({braceletCount})
+          </button>
+          <button
+            type="button"
+            data-filter="featured"
+            class="filter-tab shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-white/90 text-muted hover:text-ink border border-hairline"
+          >
+            ✨ Signature ({featuredCount})
+          </button>
+          <button
+            type="button"
+            data-filter="saved"
+            class="filter-tab shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition cursor-pointer bg-white/90 text-muted hover:text-ink border border-hairline"
+          >
+            ♥ Saved (<span id="saved-tab-count">0</span>)
+          </button>
+        </div>
+
+        <!-- Series Chips -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <span class="text-[11px] font-semibold text-muted shrink-0 mr-1">Series:</span>
+          <button
+            type="button"
+            data-series-filter="all"
+            class="series-tab active shrink-0 px-3 py-1 rounded-full text-[11px] font-semibold bg-ink text-white transition cursor-pointer"
+          >
+            All Series
+          </button>
+          {uniqueSeries.map((series) => (
+            <button
+              type="button"
+              data-series-filter={series}
+              class="series-tab shrink-0 px-3 py-1 rounded-full text-[11px] font-medium bg-white/80 text-muted hover:text-ink border border-hairline transition cursor-pointer"
             >
-              Inquire on WhatsApp
-            </a>
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
+              {series}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Product Grid -->
+      <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+        {products.map((product) => (
+          <ProductCard product={product} />
+        ))}
+      </div>
+
+      <!-- Empty State -->
+      <div
+        id="catalog-empty"
+        class="hidden text-center py-14 px-6 rounded-3xl bg-white/85 border border-hairline mt-6"
+      >
+        <p class="font-display text-lg font-bold text-ink">No matching straps found 🌸</p>
+        <p class="text-xs sm:text-sm text-muted mt-1">
+          Try clearing your search or switching back to all designs.
+        </p>
+        <button
+          type="button"
+          id="reset-filters-btn"
+          class="mt-4 px-5 py-2 rounded-xl holo-btn text-white text-xs font-semibold cursor-pointer"
+        >
+          Show All Designs
+        </button>
+      </div>
+    </section>
+
+    <CustomStudio />
+  </main>
+
+  <ShopFooter />
+  <ProductModal />
+  <FavoritesDrawer />
 </BaseLayout>
 
 <script>
   import { gsap } from 'gsap';
 
   gsap.from('.hero-stagger', {
-    y: 24,
+    y: 18,
     opacity: 0,
-    duration: 0.8,
-    stagger: 0.15,
+    duration: 0.65,
+    stagger: 0.08,
     ease: 'power3.out',
+    clearProps: 'transform,opacity',
   });
 
   gsap.from('.product-card', {
-    y: 30,
+    y: 18,
     opacity: 0,
-    duration: 0.7,
-    stagger: 0.12,
-    delay: 0.3,
+    duration: 0.45,
+    stagger: 0.025,
+    delay: 0.12,
     ease: 'power2.out',
+    clearProps: 'transform,opacity',
   });
+
+  // ---- State & Persistence ----
+  interface FavItem {
+    slug: string;
+    name: string;
+    price: string;
+    rawPrice: number;
+    category: string;
+    imgSrc: string;
+  }
+
+  const STORAGE_KEY = 'howisdom_favorites_v1';
+  let favorites: FavItem[] = [];
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) favorites = JSON.parse(raw);
+  } catch {
+    favorites = [];
+  }
+
+  function saveFavorites() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(favorites));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+
+  // ---- Filtering & Search ----
+  const filterTabs = document.querySelectorAll<HTMLButtonElement>('.filter-tab');
+  const seriesTabs = document.querySelectorAll<HTMLButtonElement>('.series-tab');
+  const searchInput = document.getElementById('catalog-search') as HTMLInputElement | null;
+  const cards = document.querySelectorAll<HTMLElement>('.product-card');
+  const emptyState = document.getElementById('catalog-empty');
+  const resetFiltersBtn = document.getElementById('reset-filters-btn');
+
+  let activeCategory = 'all';
+  let activeSeries = 'all';
+  let searchQuery = '';
+
+  function updateFilterUI() {
+    filterTabs.forEach((tab) => {
+      const isActive = tab.dataset.filter === activeCategory;
+      tab.classList.toggle('ig-vibrant-gradient', isActive);
+      tab.classList.toggle('text-white', isActive);
+      tab.classList.toggle('font-semibold', isActive);
+      tab.classList.toggle('shadow-xs', isActive);
+
+      tab.classList.toggle('bg-white/90', !isActive);
+      tab.classList.toggle('text-muted', !isActive);
+      tab.classList.toggle('border', !isActive);
+      tab.classList.toggle('border-hairline', !isActive);
+    });
+
+    seriesTabs.forEach((tab) => {
+      const isActive = tab.dataset.seriesFilter === activeSeries;
+      tab.classList.toggle('bg-ink', isActive);
+      tab.classList.toggle('text-white', isActive);
+      tab.classList.toggle('font-semibold', isActive);
+
+      tab.classList.toggle('bg-white/80', !isActive);
+      tab.classList.toggle('text-muted', !isActive);
+      tab.classList.toggle('border', !isActive);
+      tab.classList.toggle('border-hairline', !isActive);
+    });
+  }
+
+  function applyFilters() {
+    updateFilterUI();
+    let visibleCount = 0;
+
+    cards.forEach((card) => {
+      const category = card.dataset.category ?? '';
+      const series = card.dataset.series ?? '';
+      const isFeatured = card.dataset.featured === 'true';
+      const slug = card.dataset.slug ?? '';
+      const haystack = card.dataset.search ?? '';
+
+      const matchesCategory =
+        activeCategory === 'all' ||
+        (activeCategory === 'featured' && isFeatured) ||
+        (activeCategory === 'saved' && favorites.some((f) => f.slug === slug)) ||
+        category === activeCategory;
+
+      const matchesSeries = activeSeries === 'all' || series === activeSeries;
+      const matchesSearch = !searchQuery || haystack.includes(searchQuery);
+
+      const show = matchesCategory && matchesSeries && matchesSearch;
+      card.classList.toggle('hidden', !show);
+      if (show) visibleCount += 1;
+    });
+
+    emptyState?.classList.toggle('hidden', visibleCount > 0);
+  }
+
+  filterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeCategory = tab.dataset.filter ?? 'all';
+      applyFilters();
+    });
+  });
+
+  seriesTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeSeries = tab.dataset.seriesFilter ?? 'all';
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', () => {
+    searchQuery = searchInput.value.trim().toLowerCase();
+    applyFilters();
+  });
+
+  resetFiltersBtn?.addEventListener('click', () => {
+    activeCategory = 'all';
+    activeSeries = 'all';
+    searchQuery = '';
+    if (searchInput) searchInput.value = '';
+    applyFilters();
+  });
+
+  // ---- Favorites Sync & Drawer ----
+  const favBadge = document.getElementById('favorites-count-badge');
+  const savedTabCount = document.getElementById('saved-tab-count');
+  const favDrawer = document.getElementById('favorites-drawer');
+  const openFavDrawerBtn = document.getElementById('open-favorites-btn');
+  const closeFavDrawerBtn = document.getElementById('close-favorites-btn');
+  const clearFavBtn = document.getElementById('clear-favorites-btn');
+  const favList = document.getElementById('favorites-list');
+  const favTotal = document.getElementById('favorites-total');
+  const favWhatsappBtn = document.getElementById('favorites-whatsapp-btn') as HTMLAnchorElement | null;
+
+  let activeModalSlug = '';
+
+  function isFavorite(slug: string) {
+    return favorites.some((item) => item.slug === slug);
+  }
+
+  function renderFavoritesUI() {
+    if (favBadge) favBadge.textContent = String(favorites.length);
+    if (savedTabCount) savedTabCount.textContent = String(favorites.length);
+
+    document.querySelectorAll<HTMLButtonElement>('.fav-toggle-btn').forEach((btn) => {
+      const slug = btn.dataset.slug ?? '';
+      const active = isFavorite(slug);
+      const icon = btn.querySelector('.fav-icon');
+      if (icon) icon.textContent = active ? '♥' : '♡';
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('text-berry', active);
+      btn.classList.toggle('bg-pink-50', active);
+      btn.classList.toggle('text-muted', !active);
+    });
+
+    const modalFavIcon = document.getElementById('modal-fav-icon');
+    const modalFavBtn = document.getElementById('modal-fav-btn');
+    if (modalFavIcon && modalFavBtn && activeModalSlug) {
+      const active = isFavorite(activeModalSlug);
+      modalFavIcon.textContent = active ? '♥' : '♡';
+      modalFavBtn.classList.toggle('text-berry', active);
+      modalFavBtn.classList.toggle('bg-pink-50', active);
+    }
+
+    if (favList) {
+      if (favorites.length === 0) {
+        favList.innerHTML = `
+          <div class="text-center py-12 px-4 rounded-2xl bg-blush border border-hairline">
+            <p class="font-display font-semibold text-ink">No saved designs yet ♡</p>
+            <p class="text-xs text-muted mt-1">Tap the heart icon on any phone strap or bracelet to bookmark it for the next drop.</p>
+          </div>
+        `;
+      } else {
+        favList.innerHTML = favorites
+          .map(
+            (item) => `
+          <div class="flex items-center gap-3 p-3 rounded-2xl bg-blush/80 border border-hairline">
+            <img src="${item.imgSrc}" alt="${item.name}" class="w-14 h-14 rounded-xl object-cover shrink-0 bg-white" />
+            <div class="min-w-0 flex-1">
+              <p class="text-[11px] font-semibold text-berry">${item.category}</p>
+              <p class="text-sm font-semibold text-ink truncate">${item.name}</p>
+              <p class="text-xs font-bold text-ink/80">${item.price}</p>
+            </div>
+            <button
+              type="button"
+              data-remove-fav="${item.slug}"
+              aria-label="Remove ${item.name}"
+              class="remove-fav-btn w-8 h-8 rounded-full bg-white border border-hairline text-muted hover:text-berry text-xs font-bold cursor-pointer shrink-0"
+            >
+              ✕
+            </button>
+          </div>
+        `
+          )
+          .join('');
+
+        favList.querySelectorAll<HTMLButtonElement>('.remove-fav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const slug = btn.dataset.removeFav ?? '';
+            favorites = favorites.filter((f) => f.slug !== slug);
+            saveFavorites();
+            renderFavoritesUI();
+            if (activeCategory === 'saved') applyFilters();
+          });
+        });
+      }
+    }
+
+    const total = favorites.reduce((sum, item) => sum + item.rawPrice, 0);
+    if (favTotal) favTotal.textContent = `Rp ${total.toLocaleString('id-ID')}`;
+
+    if (favWhatsappBtn) {
+      if (favorites.length === 0) {
+        favWhatsappBtn.href = `https://wa.me/?text=${encodeURIComponent(
+          'Halo kak! Saya mau tanya stok @howisdom.strap 🌸'
+        )}`;
+      } else {
+        const listLines = favorites.map((f, i) => `${i + 1}. ${f.name} (${f.price})`).join('\n');
+        const msg = `Halo kak! Saya suka beberapa desain @howisdom.strap ini untuk next drop:\n${listLines}\n\nApakah bisa dipesan / custom? 🌸`;
+        favWhatsappBtn.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      }
+    }
+  }
+
+  function toggleFavoriteItem(item: FavItem) {
+    if (isFavorite(item.slug)) {
+      favorites = favorites.filter((f) => f.slug !== item.slug);
+    } else {
+      favorites.push(item);
+    }
+    saveFavorites();
+    renderFavoritesUI();
+    if (activeCategory === 'saved') applyFilters();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.fav-toggle-btn').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const card = btn.closest('.product-card');
+      const img = card?.querySelector('img');
+      toggleFavoriteItem({
+        slug: btn.dataset.slug ?? '',
+        name: btn.dataset.name ?? '',
+        price: btn.dataset.price ?? '',
+        rawPrice: Number(btn.dataset.rawPrice ?? '0'),
+        category: btn.dataset.category ?? '',
+        imgSrc: img?.currentSrc || img?.src || '',
+      });
+    });
+  });
+
+  openFavDrawerBtn?.addEventListener('click', () => {
+    favDrawer?.classList.remove('hidden');
+    favDrawer?.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  });
+
+  function closeFavDrawer() {
+    favDrawer?.classList.add('hidden');
+    favDrawer?.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
+  closeFavDrawerBtn?.addEventListener('click', closeFavDrawer);
+  favDrawer?.addEventListener('click', (e) => {
+    if (e.target === favDrawer) closeFavDrawer();
+  });
+  clearFavBtn?.addEventListener('click', () => {
+    favorites = [];
+    saveFavorites();
+    renderFavoritesUI();
+    if (activeCategory === 'saved') applyFilters();
+  });
+
+  // ---- Product Detail Modal ----
+  const modal = document.getElementById('product-modal');
+  const modalImg = document.getElementById('modal-image') as HTMLImageElement | null;
+  const modalTitle = document.getElementById('modal-title');
+  const modalPrice = document.getElementById('modal-price');
+  const modalCategory = document.getElementById('modal-category');
+  const modalSeries = document.getElementById('modal-series');
+  const modalDesign = document.getElementById('modal-design');
+  const modalDesc = document.getElementById('modal-description');
+  const modalPalette = document.getElementById('modal-palette');
+  const modalWhatsapp = document.getElementById('modal-whatsapp') as HTMLAnchorElement | null;
+  const customInput = document.getElementById('custom-name-input') as HTMLInputElement | null;
+  const modalFavBtn = document.getElementById('modal-fav-btn');
+  const closeBtns = [
+    document.getElementById('modal-close-desktop'),
+    document.getElementById('modal-close-mobile'),
+  ];
+
+  let activeModalItem: FavItem | null = null;
+
+  function updateModalWhatsappLink() {
+    if (!modalWhatsapp || !activeModalItem) return;
+    const customNote = customInput?.value.trim();
+    const extra = customNote ? ` dengan request custom: "${customNote}"` : '';
+    const msg = `Halo kak! Saya tertarik dengan "${activeModalItem.name}" (${activeModalItem.price})${extra} dari @howisdom.strap 🌸`;
+    modalWhatsapp.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+  }
+
+  function openModal(trigger: HTMLElement) {
+    if (!modal || !modalImg) return;
+    const card = trigger.closest('.product-card, button');
+    const cardImg = card?.querySelector('img');
+    const imgSrc = cardImg?.currentSrc || cardImg?.src || '';
+
+    activeModalSlug = trigger.dataset.slug ?? '';
+    activeModalItem = {
+      slug: activeModalSlug,
+      name: trigger.dataset.name ?? '',
+      price: trigger.dataset.price ?? '',
+      rawPrice: Number(trigger.dataset.rawPrice ?? '0'),
+      category: trigger.dataset.category ?? '',
+      imgSrc,
+    };
+
+    modalImg.src = imgSrc;
+    modalImg.alt = activeModalItem.name;
+    if (modalTitle) modalTitle.textContent = activeModalItem.name;
+    if (modalPrice) modalPrice.textContent = activeModalItem.price;
+    if (modalCategory) modalCategory.textContent = activeModalItem.category;
+    if (modalSeries) modalSeries.textContent = trigger.dataset.series ?? 'Limited Handmade';
+    if (modalDesign) modalDesign.textContent = trigger.dataset.design ?? '';
+    if (modalDesc) modalDesc.textContent = trigger.dataset.description ?? '';
+
+    if (modalPalette) {
+      modalPalette.innerHTML = '';
+      try {
+        const colors: string[] = JSON.parse(trigger.dataset.palette ?? '[]');
+        colors.forEach((hex) => {
+          const dot = document.createElement('span');
+          dot.className = 'w-5 h-5 rounded-full border border-black/15 inline-block shadow-2xs';
+          dot.style.backgroundColor = hex;
+          modalPalette.appendChild(dot);
+        });
+      } catch {
+        // ignore invalid palette JSON
+      }
+    }
+
+    if (customInput) customInput.value = '';
+    updateModalWhatsappLink();
+    renderFavoritesUI();
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    if (!modal) return;
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll<HTMLElement>('.open-product-btn').forEach((btn) => {
+    btn.addEventListener('click', () => openModal(btn));
+  });
+
+  modalFavBtn?.addEventListener('click', () => {
+    if (activeModalItem) toggleFavoriteItem(activeModalItem);
+  });
+
+  customInput?.addEventListener('input', updateModalWhatsappLink);
+  closeBtns.forEach((btn) => btn?.addEventListener('click', closeModal));
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (modal && !modal.classList.contains('hidden')) closeModal();
+      if (favDrawer && !favDrawer.classList.contains('hidden')) closeFavDrawer();
+    }
+  });
+
+  // ---- Interactive Custom Studio ----
+  const studioNameInput = document.getElementById('studio-name-input') as HTMLInputElement | null;
+  const studioStrand = document.getElementById('studio-bead-strand');
+  const studioSummaryTag = document.getElementById('studio-summary-tag');
+  const studioWaBtn = document.getElementById('studio-whatsapp-btn') as HTMLAnchorElement | null;
+  const studioTypeBtns = document.querySelectorAll<HTMLButtonElement>('.studio-type-btn');
+  const studioThemeBtns = document.querySelectorAll<HTMLButtonElement>('.studio-theme-btn');
+  const studioCharmBtns = document.querySelectorAll<HTMLButtonElement>('.studio-charm-btn');
+
+  const themePalettes: Record<string, { label: string; beads: string[]; letterBg: string; letterText: string }> = {
+    pastel: {
+      label: 'Pastel Holo',
+      beads: ['#F9A8D4', '#C4B5FD', '#93C5FD', '#A7F3D0', '#FDE68A'],
+      letterBg: '#FFFFFF',
+      letterText: '#1F1926',
+    },
+    cotton: {
+      label: 'Cotton Sky',
+      beads: ['#93C5FD', '#FBCFE8', '#E0E7FF', '#FFFFFF'],
+      letterBg: '#FFFFFF',
+      letterText: '#3B82F6',
+    },
+    noir: {
+      label: 'Noir Pink',
+      beads: ['#18181B', '#F9A8D4', '#FFFFFF', '#EC4899'],
+      letterBg: '#18181B',
+      letterText: '#FFFFFF',
+    },
+    sunny: {
+      label: 'Sunny Sorbet',
+      beads: ['#FDE047', '#FDBA74', '#F9A8D4', '#A7F3D0'],
+      letterBg: '#FFFBEB',
+      letterText: '#DB2777',
+    },
+  };
+
+  let studioType = 'Custom Name Phone Strap (Rp 20.000)';
+  let studioTheme = 'pastel';
+  let studioCharm = '🎀 Bow';
+
+  function renderStudio() {
+    const rawName = (studioNameInput?.value ?? 'MINA')
+      .replace(/[^a-zA-Z0-9♡]/g, '')
+      .toUpperCase()
+      .slice(0, 10);
+    const chars = (rawName || 'MINA').split('');
+    const palette = themePalettes[studioTheme] ?? themePalettes.pastel;
+    const charmEmoji = studioCharm.split(' ')[0];
+
+    if (studioSummaryTag) {
+      studioSummaryTag.textContent = `${palette.label} • ${studioCharm}`;
+    }
+
+    if (studioStrand) {
+      const elements: string[] = [];
+      // Opening spacer pearls & accent beads
+      elements.push(
+        `<span class="w-4 h-4 rounded-full border border-black/10 shadow-xs" style="background:${palette.beads[0]}"></span>`,
+        `<span class="w-3.5 h-3.5 rounded-full bg-white border border-black/10 shadow-2xs"></span>`,
+        `<span class="px-2 py-1 rounded-full bg-blush border border-hairline text-base leading-none shadow-2xs">${charmEmoji}</span>`,
+        `<span class="w-4 h-4 rounded-full border border-black/10 shadow-xs" style="background:${palette.beads[1 % palette.beads.length]}"></span>`
+      );
+
+      // Letter beads
+      chars.forEach((ch, idx) => {
+        const ringColor = palette.beads[idx % palette.beads.length];
+        elements.push(
+          `<span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-extrabold border-2 shadow-xs" style="background:${palette.letterBg};color:${palette.letterText};border-color:${ringColor}">${ch}</span>`
+        );
+      });
+
+      // Closing accent beads & charm
+      elements.push(
+        `<span class="w-4 h-4 rounded-full border border-black/10 shadow-xs" style="background:${palette.beads[2 % palette.beads.length]}"></span>`,
+        `<span class="px-2 py-1 rounded-full bg-blush border border-hairline text-base leading-none shadow-2xs">${charmEmoji}</span>`,
+        `<span class="w-3.5 h-3.5 rounded-full bg-white border border-black/10 shadow-2xs"></span>`,
+        `<span class="w-4 h-4 rounded-full border border-black/10 shadow-xs" style="background:${palette.beads[3 % palette.beads.length]}"></span>`
+      );
+
+      studioStrand.innerHTML = elements.join('');
+    }
+
+    if (studioWaBtn) {
+      const displayWord = rawName || 'MINA';
+      const msg = `Halo kak! Saya mau tanya custom ${studioType} dari @howisdom.strap:\n• Nama/Huruf: "${displayWord}"\n• Tema Warna: ${palette.label}\n• Charm: ${studioCharm}\n\nApakah bisa dibuat saat order dibuka nanti? 🌸`;
+      studioWaBtn.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    }
+  }
+
+  studioTypeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      studioType = btn.dataset.studioType ?? studioType;
+      studioTypeBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('border-berry/40', active);
+        b.classList.toggle('bg-pink-50/80', active);
+        b.classList.toggle('border-hairline', !active);
+        b.classList.toggle('bg-blush', !active);
+      });
+      renderStudio();
+    });
+  });
+
+  studioThemeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      studioTheme = btn.dataset.studioTheme ?? studioTheme;
+      studioThemeBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('border-berry/40', active);
+        b.classList.toggle('bg-pink-50', active);
+        b.classList.toggle('text-ink', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('border-hairline', !active);
+        b.classList.toggle('bg-blush', !active);
+        b.classList.toggle('text-muted', !active);
+      });
+      renderStudio();
+    });
+  });
+
+  studioCharmBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      studioCharm = btn.dataset.studioCharm ?? studioCharm;
+      studioCharmBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('border-berry/40', active);
+        b.classList.toggle('bg-pink-50', active);
+        b.classList.toggle('text-ink', active);
+        b.classList.toggle('font-semibold', active);
+        b.classList.toggle('border-hairline', !active);
+        b.classList.toggle('bg-blush', !active);
+        b.classList.toggle('text-muted', !active);
+      });
+      renderStudio();
+    });
+  });
+
+  studioNameInput?.addEventListener('input', renderStudio);
+
+  // Initial hydration
+  renderFavoritesUI();
+  renderStudio();
 </script>

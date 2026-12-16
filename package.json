@@ -1,5 +1,5 @@
 {
-  "name": "handmade-gift-shop",
+  "name": "phone-strap-portfolio",
   "type": "module",
   "version": "0.1.0",
   "scripts": {
@@ -17,3 +17,4 @@
     "typescript": "^5.7.3"
   }
 }
+

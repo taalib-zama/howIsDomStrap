@@ -1,0 +1,176 @@
+---
+---
+
+<section id="custom-studio" class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+  <div class="relative rounded-[2rem] bg-white/90 holo-card-border p-6 sm:p-8 lg:p-10 shadow-md overflow-hidden">
+    <!-- Subtle prism glow inside studio -->
+    <div aria-hidden="true" class="absolute -top-20 -right-20 w-64 h-64 rounded-full ig-prism-gradient opacity-20 blur-3xl pointer-events-none"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative">
+      <!-- Left: Controls -->
+      <div class="lg:col-span-6 space-y-5">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full holo-pill text-xs font-semibold text-ink border border-white">
+            <span>💌</span>
+            <span>Interactive Custom Studio</span>
+          </span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-ink mt-3">
+            Preview your own custom name beads
+          </h2>
+          <p class="text-sm text-muted mt-1.5 leading-relaxed">
+            Pick your item, type a name or word, and choose your charm &amp; bead mood — then send your custom concept straight to WhatsApp.
+          </p>
+        </div>
+
+        <!-- Product Type -->
+        <div class="space-y-2">
+          <span class="block text-xs font-semibold text-ink">1. Choose Item</span>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              data-studio-type="Custom Name Phone Strap (Rp 20.000)"
+              class="studio-type-btn active px-3.5 py-2.5 rounded-xl border border-berry/40 bg-pink-50/80 text-ink text-xs font-semibold text-left transition cursor-pointer"
+            >
+              📱 Phone Strap
+              <span class="block text-[11px] font-medium text-berry mt-0.5">Rp 20.000</span>
+            </button>
+            <button
+              type="button"
+              data-studio-type="Custom Charm Bracelet (Rp 15.000)"
+              class="studio-type-btn px-3.5 py-2.5 rounded-xl border border-hairline bg-blush text-ink text-xs font-semibold text-left transition cursor-pointer hover:border-holo-lilac"
+            >
+              📿 Charm Bracelet
+              <span class="block text-[11px] font-medium text-muted mt-0.5">Rp 15.000</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Name Input -->
+        <div class="space-y-2">
+          <label for="studio-name-input" class="block text-xs font-semibold text-ink">
+            2. Letter Beads (up to 10 characters)
+          </label>
+          <input
+            id="studio-name-input"
+            type="text"
+            maxlength="10"
+            value="MINA"
+            placeholder="Type name e.g. MINA, LUNA"
+            class="w-full px-4 py-2.5 rounded-xl bg-blush border border-hairline text-sm font-semibold tracking-wider uppercase text-ink focus:outline-none focus:border-berry focus:bg-white transition"
+          />
+        </div>
+
+        <!-- Colorway & Charm Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <span class="block text-xs font-semibold text-ink">3. Bead Mood</span>
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-studio-theme="pastel"
+                class="studio-theme-btn active px-3 py-1.5 rounded-full text-xs font-semibold border border-berry/40 bg-pink-50 text-ink cursor-pointer"
+              >
+                Pastel Holo
+              </button>
+              <button
+                type="button"
+                data-studio-theme="cotton"
+                class="studio-theme-btn px-3 py-1.5 rounded-full text-xs font-medium border border-hairline bg-blush text-muted hover:text-ink cursor-pointer"
+              >
+                Cotton Sky
+              </button>
+              <button
+                type="button"
+                data-studio-theme="noir"
+                class="studio-theme-btn px-3 py-1.5 rounded-full text-xs font-medium border border-hairline bg-blush text-muted hover:text-ink cursor-pointer"
+              >
+                Noir Pink
+              </button>
+              <button
+                type="button"
+                data-studio-theme="sunny"
+                class="studio-theme-btn px-3 py-1.5 rounded-full text-xs font-medium border border-hairline bg-blush text-muted hover:text-ink cursor-pointer"
+              >
+                Sunny Sorbet
+              </button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <span class="block text-xs font-semibold text-ink">4. Signature Charm</span>
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-studio-charm="🎀 Bow"
+                class="studio-charm-btn active px-3 py-1.5 rounded-full text-xs font-semibold border border-berry/40 bg-pink-50 text-ink cursor-pointer"
+              >
+                🎀 Bow
+              </button>
+              <button
+                type="button"
+                data-studio-charm="🧸 Bear"
+                class="studio-charm-btn px-3 py-1.5 rounded-full text-xs font-medium border border-hairline bg-blush text-muted hover:text-ink cursor-pointer"
+              >
+                🧸 Bear
+              </button>
+              <button
+                type="button"
+                data-studio-charm="🦋 Butterfly"
+                class="studio-charm-btn px-3 py-1.5 rounded-full text-xs font-medium border border-hairline bg-blush text-muted hover:text-ink cursor-pointer"
+              >
+                🦋 Butterfly
+              </button>
+              <button
+                type="button"
+                data-studio-charm="⭐ Star"
+                class="studio-charm-btn px-3 py-1.5 rounded-full text-xs font-medium border border-hairline bg-blush text-muted hover:text-ink cursor-pointer"
+              >
+                ⭐ Star
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Live Visual Strand Preview -->
+      <div class="lg:col-span-6">
+        <div class="rounded-3xl bg-blush/90 border border-hairline p-6 sm:p-8 flex flex-col items-center justify-between min-h-[300px] shadow-inner">
+          <div class="w-full flex items-center justify-between text-xs text-muted">
+            <span class="font-semibold text-ink">Live Bead Mockup</span>
+            <span id="studio-summary-tag" class="px-2.5 py-1 rounded-full bg-white border border-hairline text-[11px] font-medium text-ink">
+              Pastel Holo • 🎀 Bow
+            </span>
+          </div>
+
+          <!-- Visual Beaded Strand -->
+          <div class="my-8 w-full flex flex-col items-center">
+            <!-- Phone Loop -->
+            <div class="w-5 h-8 rounded-t-full border-2 border-b-0 border-muted/40 -mb-1"></div>
+            <div
+              id="studio-bead-strand"
+              class="flex items-center justify-center flex-wrap gap-1.5 px-4 py-4 rounded-3xl bg-white/85 border border-white shadow-sm max-w-full"
+              aria-live="polite"
+            >
+              <!-- Populated dynamically by script -->
+            </div>
+          </div>
+
+          <div class="w-full flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-hairline">
+            <p class="text-xs text-muted text-center sm:text-left">
+              Preview is a creative mockup — final bead mix crafted by hand ✨
+            </p>
+            <a
+              id="studio-whatsapp-btn"
+              href="#"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="shrink-0 w-full sm:w-auto text-center px-5 py-2.5 rounded-xl holo-btn text-white text-xs font-semibold shadow-xs"
+            >
+              Request This on WhatsApp ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
